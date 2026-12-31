@@ -1,0 +1,27 @@
+{
+  "labName": "SpectroReport Pro 光學與光譜檢測實驗室",
+  "accreditation": "ISO/IEC 17025 參考格式 | IES LM-79 / CIE S 026 / ANSI/IES TM-30-20",
+  "reportIdPrefix": "SR",
+  "logoSvg": "<svg viewBox='0 0 32 32' width='26' height='26' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='lg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#2563eb'/><stop offset='50%' stop-color='#10b981'/><stop offset='100%' stop-color='#ef4444'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='#0f172a'/><path d='M5 22 L11 11 L16 17 L21 8 L27 22 Z' fill='url(#lg)' opacity='0.92'/><line x1='5' y1='24.5' x2='27' y2='24.5' stroke='#94a3b8' stroke-width='1.5'/></svg>",
+  "defaultOperator": "光學量測工程師",
+  "defaultReviewer": "品保技術複核員",
+  "defaultApprover": "實驗室技術主管",
+  "uncertaintyStatement": "色度座標擴充不確定度 U(x,y) = ±0.0015，照度/光通量 U = ±2.5%，波長準確度 ±1.0 nm（涵蓋因子 k = 2，約 95% 信賴區間）。",
+  "thresholds": {
+    "criRaPass": 90,
+    "criRaWarn": 80,
+    "criR9Pass": 50,
+    "tm30RfPass": 85,
+    "tm30RfWarn": 75,
+    "sdcmPass": 3.0,
+    "sdcmWarn": 5.0,
+    "svmMax": 0.4,
+    "pstLmMax": 1.0,
+    "tlciPass": 85,
+    "tlciWarn": 75,
+    "ssiPass": 80,
+    "melanopicEdiGoal": 250,
+    "displayDEAvgMax": 2.0,
+    "displayWhiteDeltaUVMax": 0.004
+  }
+}

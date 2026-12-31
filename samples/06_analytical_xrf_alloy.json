@@ -1,0 +1,111 @@
+{
+  "kind": "analytical",
+  "metadata": {
+    "reportTitle": "金屬材料元素成分分析檢驗報告 (ISO/IEC 17025)",
+    "sampleName": "精密閥體法蘭毛坯 (Lot #SS-2026-316L)",
+    "sampleId": "MAT-316L-09",
+    "client": "精密機械品保部",
+    "instrument": "Bruker S8 TIGER WDXRF / Optical Emission Spectrometer",
+    "serialNumber": "XRF-S8-4410",
+    "calibrationDate": "2026-05-20 (NIST SRM 1155a 溯源有效)"
+  },
+  "analytical": {
+    "technique": "XRF",
+    "standardMethod": "ISO 14707 / ASTM E572 (WDXRF 合金定量分析)",
+    "samplingMode": "真空模式 (Vacuum), 34mm 光闌, 拋光表面",
+    "alloyGrade": "AISI 316L / UNS S31603 不鏽鋼",
+    "decisionRule": "Simple Acceptance (ILAC-G8:09/2019, k=2, 95% 信賴區間)",
+    "elements": [
+      {
+        "symbol": "Cr",
+        "name": "鉻 Chromium",
+        "value": 16.84,
+        "unit": "wt%",
+        "uncertainty": 0.08,
+        "lod": "0.005",
+        "min": 16,
+        "max": 18
+      },
+      {
+        "symbol": "Ni",
+        "name": "鎳 Nickel",
+        "value": 10.62,
+        "unit": "wt%",
+        "uncertainty": 0.06,
+        "lod": "0.005",
+        "min": 10,
+        "max": 14
+      },
+      {
+        "symbol": "Mo",
+        "name": "鉬 Molybdenum",
+        "value": 2.18,
+        "unit": "wt%",
+        "uncertainty": 0.03,
+        "lod": "0.003",
+        "min": 2,
+        "max": 3
+      },
+      {
+        "symbol": "Mn",
+        "name": "錳 Manganese",
+        "value": 1.42,
+        "unit": "wt%",
+        "uncertainty": 0.02,
+        "lod": "0.005",
+        "min": null,
+        "max": 2
+      },
+      {
+        "symbol": "Si",
+        "name": "矽 Silicon",
+        "value": 0.48,
+        "unit": "wt%",
+        "uncertainty": 0.015,
+        "lod": "0.010",
+        "min": null,
+        "max": 0.75
+      },
+      {
+        "symbol": "C",
+        "name": "碳 Carbon",
+        "value": 0.021,
+        "unit": "wt%",
+        "uncertainty": 0.003,
+        "lod": "0.002",
+        "min": null,
+        "max": 0.03
+      },
+      {
+        "symbol": "P",
+        "name": "磷 Phosphorus",
+        "value": 0.028,
+        "unit": "wt%",
+        "uncertainty": 0.003,
+        "lod": "0.002",
+        "min": null,
+        "max": 0.045
+      },
+      {
+        "symbol": "S",
+        "name": "硫 Sulfur",
+        "value": 0.012,
+        "unit": "wt%",
+        "uncertainty": 0.002,
+        "lod": "0.002",
+        "min": null,
+        "max": 0.03
+      },
+      {
+        "symbol": "Fe",
+        "name": "鐵 Iron",
+        "value": 68.4,
+        "unit": "wt%",
+        "uncertainty": 0.15,
+        "lod": "0.010",
+        "min": null,
+        "max": null
+      }
+    ]
+  }
+}

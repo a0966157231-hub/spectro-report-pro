@@ -1,0 +1,16 @@
+{
+  "name": "spectro-report-pro",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "All-in-one Professional Spectrometer Report Generator (Lighting/LED, HCL/Safety, Cinema, Horticulture, Display, Analytical ISO 17025)",
+  "scripts": {
+    "generate": "node cli.mjs",
+    "demo": "node cli.mjs --demo-all",
+    "test": "node tests/verify.mjs",
+    "diagnose": "node tools/diagnose_torchbearer.mjs",
+    "serve": "node serve.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

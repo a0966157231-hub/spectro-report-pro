@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpectroReport Pro — 專業光譜儀報告系統（網頁版）</title>
+  <link rel="stylesheet" href="./styles.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">S</div>
+      <div>
+        <div class="nav-title">SpectroReport Pro — 專業光譜儀報告系統（網頁版）</div>
+        <div class="nav-sub">依 6 大階段・24 步驟標準計畫建置｜支援盜火者 Torch Bearer / UPRtek / Everfine / ISO 17025</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-green" id="btnSwitchFileTop" title="隨時更換本機光譜儀 CSV / TXT / JSON 檔案">📂 更換光譜儀檔案</button>
+      <span id="navVerdict" class="pill pill-info">準備就緒</span>
+      <button class="btn btn-primary" id="btnExportPdfTop">📄 產出向量 PDF</button>
+      <button class="btn btn-purple" id="btnArchiveTop">🗄️ 正式簽發並歸檔</button>
+      <button class="btn" id="btnPrintTop">🖨️ 列印</button>
+    </div>
+  </header>
+
+  <!-- 6-Stage Plan Stepper -->
+  <nav class="stepper" id="stepper">
+    <button class="step-btn active" data-stage="1"><span class="step-num">1</span><div class="step-meta"><div class="step-title">階段一：規格與品牌</div><div class="step-range">步驟 1–4｜版型・模組・門檻</div></div></button>
+    <button class="step-btn" data-stage="2"><span class="step-num">2</span><div class="step-meta"><div class="step-title">階段二：硬體與校準</div><div class="step-range">步驟 5–8｜串口掃描・暗校準</div></div></button>
+    <button class="step-btn" data-stage="3"><span class="step-num">3</span><div class="step-meta"><div class="step-title">階段三：樣品與上傳</div><div class="step-range">步驟 9–12｜三連拍・A/B 對照</div></div></button>
+    <button class="step-btn" data-stage="4"><span class="step-num">4</span><div class="step-meta"><div class="step-title">階段四：品管與計算</div><div class="step-range">步驟 13–16｜QA 防呆・KPI</div></div></button>
+    <button class="step-btn" data-stage="5"><span class="step-num">5</span><div class="step-meta"><div class="step-title">階段五：報告與簽發</div><div class="step-range">步驟 17–20｜覆核・PDF 交付</div></div></button>
+    <button class="step-btn" data-stage="6"><span class="step-num">6</span><div class="step-meta"><div class="step-title">階段六：歸檔與追蹤</div><div class="step-range">步驟 21–24｜SHA-256 報告庫</div></div></button>
+  </nav>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <section class="left-pane" id="leftPane">
+
+      <!-- STAGE 1: Spec, Brand & Thresholds -->
+      <div class="stage-view active" data-stage-view="1">
+        <div class="card">
+          <h3>步驟 1–2：選擇報告版型分級與應用模組</h3>
+          <div class="field">
+            <label>報告輸出深度 (Preset)</label>
+            <select id="presetSelect">
+              <option value="iso17025" selected>ISO/IEC 17025 實驗室完整版（含 5nm 光譜附錄與三級簽核）</option>
+              <option value="engineering">工程研發多頁版</option>
+              <option value="summary">客戶 / 業務簡報一頁版 (Summary)</option>
+            </select>
+          </div>
+          <div class="checks" id="moduleChecks">
+            <label><input type="checkbox" value="lighting" checked/> <div><b>通用照明與 LED 光色電</b><br/><span style="color:#94a3b8;font-size:11px;">SPD、CIE 1931/1976、SDCM、CRI R1–R15、TM-30-20、LM-79</span></div></label>
+            <label><input type="checkbox" value="hcl_safety" checked/> <div><b>人因節律光與安全合規</b><br/><span style="color:#94a3b8;font-size:11px;">CIE S 026 Melanopic EDI、IEC 62471 藍光、IEEE 1789 / SVM 頻閃</span></div></label>
+            <label><input type="checkbox" value="cinema" checked/> <div><b>影視、廣播與攝影燈具</b><br/><span style="color:#94a3b8;font-size:11px;">AMPAS SSI、EBU TLCI-2012 24 色卡、CTO/CTB/±Green 濾紙</span></div></label>
+            <label><input type="checkbox" value="horticulture" checked/> <div><b>植物照明與農業光譜</b><br/><span style="color:#94a3b8;font-size:11px;">PAR、PPFD、ePAR、YPFD (McCree)、PBAR、DLI、葉綠素疊圖</span></div></label>
+            <label><input type="checkbox" value="display"/> <div><b>顯示器與面板光學色度</b><br/><span style="color:#94a3b8;font-size:11px;">sRGB / Adobe RGB / DCI-P3 / Rec.2020 色域、Gamma、ΔE2000</span></div></label>
+            <label><input type="checkbox" value="analytical"/> <div><b>材料與化學分析實驗室</b><br/><span style="color:#94a3b8;font-size:11px;">UV-Vis / FTIR / Raman 特徵峰指認、XRF / OES 元素合規</span></div></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>步驟 3–4：品牌抬頭、Logo 與 Pass/Fail 驗收門檻</h3>
+          <div class="field"><label>實驗室 / 公司名稱</label><input id="profLabName"/></div>
+          <div class="field"><label>標準認證聲明</label><input id="profAccred"/></div>
+          <div class="grid-2">
+            <div class="field"><label>報告編號前綴</label><input id="profPrefix" value="SR"/></div>
+            <div class="field"><label>上傳自訂 Logo (PNG / SVG)</label><input type="file" id="logoUpload" accept="image/*,.svg"/></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>CRI Ra ≥ PASS</label><input id="thRa" type="number" value="90"/></div>
+            <div class="field"><label>TM-30 Rf ≥ PASS</label><input id="thRf" type="number" value="85"/></div>
+            <div class="field"><label>SDCM ≤ PASS</label><input id="thSdcm" type="number" step="0.5" value="3.0"/></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>頻閃 SVM ≤</label><input id="thSvm" type="number" step="0.1" value="0.4"/></div>
+            <div class="field"><label>頻閃 PstLM ≤</label><input id="thPst" type="number" step="0.1" value="1.0"/></div>
+            <div class="field"><label>影視 TLCI ≥</label><input id="thTlci" type="number" value="85"/></div>
+          </div>
+          <button class="btn btn-green" id="btnSaveProfile" style="width:100%;margin-top:4px;">💾 儲存為實驗室預設 (config/lab-profile.json)</button>
+        </div>
+
+        <div class="stage-footer">
+          <span style="color:#94a3b8;font-size:11.5px;">右側報告會隨設定即時更新</span>
+          <button class="btn btn-primary" data-goto="2">下一步：階段二 硬體與校準 →</button>
+        </div>
+      </div>
+
+      <!-- STAGE 2: Hardware Diagnostics & Calibration SOP -->
+      <div class="stage-view" data-stage-view="2">
+        <div class="card">
+          <h3>步驟 5：光譜儀 USB 串口連線即時掃描</h3>
+          <p class="hint">自動偵測 Windows 系統中的盜火者（CH340 / CH343）或各廠牌光譜儀 COM Port 連線狀態。</p>
+          <button class="btn btn-primary" id="btnScanPorts" style="width:100%;margin-bottom:8px;">🔍 立即掃描本機 USB 光譜儀串口</button>
+          <div id="portsResult" style="font-size:12px;color:#cbd5e1;">尚未掃描，點擊上方按鈕檢查連線。</div>
+        </div>
+
+        <div class="card">
+          <h3>步驟 6–8：量測前校準與環境 SOP 檢核表 <span id="sopProgress" class="pill pill-info">0 / 5</span></h3>
+          <div class="checks" id="sopChecklist">
+            <label><input type="checkbox"/> <span><b>[步驟 5] 原廠校正檔確認</b>：火眼軟體已載入對應序號（如 <code>B42B4K10234CBPD-432-0202</code>）之標定檔，無 <code>0.2 ms / e+30</code> 單峰溢位。</span></label>
+            <label><input type="checkbox"/> <span><b>[步驟 6] 暗電流校準 (Dark)</b>：已遮黑餘弦校正窗執行扣暗，確認基線接近 0。</span></label>
+            <label><input type="checkbox"/> <span><b>[步驟 7] 曝光線性度驗證</b>：手動 50 ms 與自動曝光下 CCT 偏差 &lt; ±30 K、曲線平滑無飽和。</span></label>
+            <label><input type="checkbox"/> <span><b>[步驟 8a] 環境溫濕度確認</b>：室溫維持於 25°C ± 1°C、相對濕度 ≤ 65%RH。</span></label>
+            <label><input type="checkbox"/> <span><b>[步驟 8b] 遮光與固定距離</b>：排除雜散光干擾，固定光源至漫射窗距離並預熱穩定 15 分鐘。</span></label>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <button class="btn" data-goto="1">← 上一步</button>
+          <button class="btn btn-primary" data-goto="3">下一步：階段三 樣品與上傳 →</button>
+        </div>
+      </div>
+
+      <!-- STAGE 3: Sample Registration & Multi-File Upload -->
+      <div class="stage-view" data-stage-view="3">
+        <div class="card">
+          <h3>步驟 9：待測樣品登錄與簽核人員</h3>
+          <div class="grid-2">
+            <div class="field"><label>樣品名稱 / 型號</label><input id="metaSample" placeholder="例如：ProLux 4000K 商業筒燈"/></div>
+            <div class="field"><label>樣品編號 (EUT-ID)</label><input id="metaSampleId" value="EUT-001"/></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>委託單位 / 客戶</label><input id="metaClient" value="光電研發中心"/></div>
+            <div class="field"><label>儀器型號 / 序號</label><input id="metaInst" placeholder="自動從 CSV 帶入"/></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>檢測工程師</label><input id="metaOp"/></div>
+            <div class="field"><label>技術複核</label><input id="metaRev"/></div>
+            <div class="field"><label>授權簽署人</label><input id="metaApp"/></div>
+          </div>
+          <div class="grid-4">
+            <div class="field"><label>電壓 V (選填)</label><input id="elV" type="number" step="0.1" placeholder="110.0"/></div>
+            <div class="field"><label>電流 A (選填)</label><input id="elI" type="number" step="0.001" placeholder="0.168"/></div>
+            <div class="field"><label>功率 W (選填)</label><input id="elP" type="number" step="0.01" placeholder="18.2"/></div>
+            <div class="field"><label>光通量 lm</label><input id="elLm" type="number" step="0.1" placeholder="1965"/></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>步驟 10–12：更換 / 上傳原始光譜檔（支援三連拍平均）</span>
+            <button class="btn" id="btnClearMainFiles" style="padding:3px 8px;font-size:11px;">🔄 重選檔案</button>
+          </h3>
+          <div id="dropzone" class="dropzone">
+            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">📂 點擊選擇或拖曳更換 1–5 份光譜檔 (.csv / .txt / .json)</div>
+            <div style="font-size:11px;color:#94a3b8;">原生支援盜火者 Torch Bearer（含 BOM &amp; 340–1020nm）、UPRtek、Everfine、OceanView；多檔自動平均並算重複性！</div>
+            <input type="file" id="fileInput" accept=".csv,.txt,.json,.tsv" multiple style="display:none"/>
+          </div>
+          <div id="uploadedFilesInfo" style="margin-top:6px;font-size:11.5px;color:#7dd3fc;"></div>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="field">
+              <label>選配：基準對照光譜 (A/B 疊圖) <a href="#" id="btnClearCompare" style="color:#f87171;margin-left:6px;text-decoration:none;">[清除]</a></label>
+              <input type="file" id="compareInput" accept=".csv,.txt,.json"/>
+            </div>
+            <div class="field">
+              <label>選配：高速頻閃波形 CSV <a href="#" id="btnClearFlicker" style="color:#f87171;margin-left:6px;text-decoration:none;">[清除]</a></label>
+              <input type="file" id="flickerInput" accept=".csv,.txt"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>本機光譜儀檔案快速切換（桌面 / 工作區 / 範例）</span>
+            <button class="btn" id="btnRefreshLocalFiles" style="padding:3px 8px;font-size:11px;">🔄 重新掃描</button>
+          </h3>
+          <div style="display:flex;gap:6px;margin-bottom:7px;">
+            <input id="customDirInput" placeholder="選填：輸入盜火者匯出資料夾路徑 (留空掃描桌面與範例)" style="flex:1;background:#1e293b;border:1px solid #334155;border-radius:6px;padding:5px 8px;color:#fff;font-size:11.5px;"/>
+            <button class="btn btn-primary" id="btnScanCustomDir" style="padding:5px 10px;">掃描</button>
+          </div>
+          <div id="localFilesList" style="max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+
+        <div class="card">
+          <h3>快速載入 6 大領域標準示範數據</h3>
+          <div class="grid-3">
+            <button class="btn" data-sample="led">💡 4000K LED+頻閃</button>
+            <button class="btn" data-sample="cinema">🎬 5600K 影視燈</button>
+            <button class="btn" data-sample="hort">🌱 植物全光譜燈</button>
+            <button class="btn" data-sample="display">🖥️ OLED 顯示器</button>
+            <button class="btn" data-sample="ftir">🧪 FTIR 紅外光譜</button>
+            <button class="btn" data-sample="xrf">⚙️ 316L XRF 合金</button>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <button class="btn" data-goto="2">← 上一步</button>
+          <button class="btn btn-primary" data-goto="4">下一步：階段四 品管與計算 →</button>
+        </div>
+      </div>
+
+      <!-- STAGE 4: Automated Data QA & Computation Dashboard -->
+      <div class="stage-view" data-stage-view="4">
+        <div class="card">
+          <h3>步驟 13：原始數據品質防呆檢核 (Data Quality Gate)</h3>
+          <div id="qaGateBox"></div>
+        </div>
+
+        <div class="card">
+          <h3>步驟 14–16：核心光譜指標即時總覽</h3>
+          <div class="kpi-grid" id="kpiDashboard"></div>
+          <div id="extraSummaryBox" style="margin-top:10px;font-size:12px;"></div>
+        </div>
+
+        <div class="stage-footer">
+          <button class="btn" data-goto="3">← 上一步</button>
+          <button class="btn btn-primary" data-goto="5">下一步：階段五 報告與簽發 →</button>
+        </div>
+      </div>
+
+      <!-- STAGE 5: Review, Sign-off & Export -->
+      <div class="stage-view" data-stage-view="5">
+        <div class="card">
+          <h3>步驟 17–19：報告簽發前 60 秒品檢清單</h3>
+          <div class="checks">
+            <label><input type="checkbox"/> <span>已核對樣品名稱、序號、檢測日期、環境溫濕度與曝光時間無誤。</span></label>
+            <label><input type="checkbox"/> <span>已核對右側 A4 預覽每一頁之 SPD / CIE / TM-30 圖表無裁切、無異常數值。</span></label>
+            <label><input type="checkbox"/> <span>已確認三級簽核人員名單與 ISO 17025 不確定度聲明完整。</span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>步驟 20：正式交付檔案匯出與歸檔</h3>
+          <p class="hint">建議先點「產出向量 PDF」檢視最終成品，確認無誤後點「正式簽發並寫入 ISO 歸檔」建立 SHA-256 防篡改紀錄。</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-primary" id="btnExportPdfStage">📄 伺服器產出高解析向量 PDF 並下載</button>
+            <button class="btn btn-purple" id="btnArchiveStage">🗄️ 正式簽發並寫入 ISO 17025 SHA-256 歸檔庫</button>
+            <div class="grid-2">
+              <button class="btn btn-green" id="btnDownloadHtml">⬇ 下載獨立 HTML 報告</button>
+              <button class="btn" id="btnDownloadJson">⬇ 下載 JSON 數據包</button>
+            </div>
+          </div>
+          <div id="archiveResultBox" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="stage-footer">
+          <button class="btn" data-goto="4">← 上一步</button>
+          <button class="btn btn-primary" data-goto="6">前往階段六：歷史歸檔庫 →</button>
+        </div>
+      </div>
+
+      <!-- STAGE 6: ISO 17025 Archive Vault & Monthly Tracking (Full Width) -->
+      <div class="stage-view" data-stage-view="6">
+        <div class="card">
+          <h3>
+            <span>步驟 21–24：ISO/IEC 17025 不可篡改報告歸檔庫與月度核查紀錄</span>
+            <button class="btn" id="btnRefreshArchives">🔄 重新整理歸檔庫</button>
+          </h3>
+          <p class="hint">所有經由系統簽發歸檔的報告皆保存在 <code>archive/YYYY/MM/</code>，含原始未修改 CSV、正式 PDF、HTML、JSON 與 SHA-256 雜湊清單（<code>manifest.json</code>），重發自動進版不覆蓋。</p>
+          <div style="overflow-x:auto;">
+            <table class="tbl" id="archiveTable">
+              <thead>
+                <tr>
+                  <th>歸檔時間</th>
+                  <th>報告編號 / 版次</th>
+                  <th>樣品名稱</th>
+                  <th>儀器序號</th>
+                  <th>判定</th>
+                  <th>檔案驗證 (SHA-256)</th>
+                  <th>快速開啟</th>
+                </tr>
+              </thead>
+              <tbody><tr><td colspan="7" style="color:#94a3b8;text-align:center;">載入中...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>月度標準燈核查與量測紀錄表 (archive/monthly_check_log.csv)</h3>
+          <div id="monthlyLogBox" style="overflow-x:auto;font-size:11.5px;"></div>
+        </div>
+
+        <div class="stage-footer">
+          <button class="btn" data-goto="5">← 回到報告預覽</button>
+          <button class="btn btn-primary" data-goto="1">＋ 開始新的一份報告</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Live A4 Report Preview Pane -->
+    <section class="right-pane" id="rightPane">
+      <div class="preview-bar">
+        <div id="previewStatus" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">即時 A4 報告預覽</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <select id="quickFileSwitcher" title="快速切換本機或已載入的光譜檔案" style="background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:5px;padding:4px 7px;font-size:11.5px;max-width:230px;">
+            <option value="">📂 快速切換光譜檔...</option>
+          </select>
+          <button class="btn btn-green" id="btnSwitchFileBar" style="padding:4px 9px;font-size:11px;">📂 選檔更換</button>
+          <button class="btn" id="btnRefreshPreview" style="padding:4px 9px;font-size:11px;">⚡ 刷新</button>
+        </div>
+      </div>
+      <iframe id="previewFrame"></iframe>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
