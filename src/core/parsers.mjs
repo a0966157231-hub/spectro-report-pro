@@ -53,7 +53,10 @@ export function parseSpectralText(text, filename = '') {
       } else if (k.includes('exposure status')) {
         metadata.exposureStatus = v;
         isTorchBearer = true;
-      } else if (k.includes('sample') || k.includes('model') || k.includes('樣品') || k.includes('型號')) metadata.sampleName = v;
+      } else if (k.includes('medical') || k.includes('醫材')) metadata.medicalDeviceType = v.toLowerCase();
+      else if (k.includes('uniformity') || k === 'g2') metadata.uniformityG2 = parseFloat(v);
+      else if (k.includes('declared irradiance')) metadata.declaredIrradiance_mW_cm2 = parseFloat(v);
+      else if (k.includes('sample') || k.includes('model') || k.includes('樣品') || k.includes('型號')) metadata.sampleName = v;
       else if (k.includes('manufacturer') || k.includes('client') || k.includes('廠商') || k.includes('委託')) metadata.client = v;
       else if (k.includes('instrument') || k.includes('device') || k.includes('儀器')) metadata.instrument = v;
       else if (k.includes('serial') || k.includes('序號')) metadata.serialNumber = v;

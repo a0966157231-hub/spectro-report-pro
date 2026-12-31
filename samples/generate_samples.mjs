@@ -253,4 +253,67 @@ const gauss = (x, mu, sig, amp) => amp * Math.exp(-0.5 * ((x - mu) / sig) ** 2);
   fs.writeFileSync(path.join(OUT, '06_analytical_xrf_alloy.json'), JSON.stringify(bundle, null, 2), 'utf8');
 }
 
-console.log('✔ 已產生 6 大領域範例數據於 samples/ 目錄。');
+// 7. Medical Surgical Luminaire (IEC 60601-2-41:2021 Ed.3 — 340..1020nm, 4200K, Ra~97, R9>92, Ec~120,000 lx, Ee~405 W/m^2, Ee/Ec~3.35)
+{
+  const lines = [
+    '# Sample: MedLux OR-160 無影手術燈 (1m 中心量測)',
+    '# Client: 生醫器材光學檢測實驗室 (醫材系)',
+    '# Instrument: Torch Bearer / Reference Array Spectroradiometer (340-1020nm)',
+    '# Serial: MED-OR160-01',
+    '# Medical Device: surgical',
+    'Wavelength(nm),Irradiance(W/m2/nm)'
+  ];
+  for (let w = 340; w <= 1020; w += 1) {
+    // 100% physically self-consistent surgical LED irradiance (W/m2/nm) -> Ec ~120,000 lx, Ee ~405 W/m2, Ee/Ec ~3.35
+    const v = 0.69 * (
+      gauss(w, 448, 15, 1.35) +
+      gauss(w, 492, 28, 1.05) +
+      gauss(w, 550, 44, 1.62) +
+      gauss(w, 610, 38, 1.68) +
+      gauss(w, 658, 28, 1.72)
+    );
+    lines.push(`${w},${v.toFixed(6)}`);
+  }
+  fs.writeFileSync(path.join(OUT, '07_medical_surgical_light.csv'), lines.join('\n'), 'utf8');
+}
+
+// 8. Medical Infant Bilirubin Phototherapy Equipment (IEC 60601-2-50 — 458nm Blue LED, Ebi ~2.4 mW/cm^2, G2=0.68)
+{
+  const lines = [
+    '# Sample: NeoBlue Pro 新生兒黃疸光療箱 (距床面 40 cm)',
+    '# Client: 生醫器材光學檢測實驗室 (醫材系)',
+    '# Instrument: Torch Bearer / Reference Spectroradiometer (340-1020nm)',
+    '# Serial: MED-NB458-02',
+    '# Medical Device: phototherapy',
+    '# Uniformity G2: 0.68',
+    'Wavelength(nm),Irradiance(W/m2/nm)'
+  ];
+  for (let w = 340; w <= 1020; w += 1) {
+    // Narrow-band bilirubin-targeted 458 nm LED (integral 400-550nm ~= 24 W/m^2 = 2.4 mW/cm^2; AAP 430-490nm ~= 39 uW/cm^2/nm)
+    const v = gauss(w, 458, 10.5, 0.92);
+    lines.push(`${w},${v.toFixed(6)}`);
+  }
+  fs.writeFileSync(path.join(OUT, '08_medical_infant_phototherapy.csv'), lines.join('\n'), 'utf8');
+}
+
+// 9. Medical Pulse Oximeter Dual-Wavelength Emitter (ISO 80601-2-61 — 660nm Red + 940nm NIR, 340..1020nm!)
+{
+  const lines = [
+    '# Sample: SpO2-Dual 脈搏血氧儀指夾式雙波長發光模組 (660nm + 940nm)',
+    '# Client: 生醫器材光學檢測實驗室 (醫材系)',
+    '# Instrument: Torch Bearer Micro Spectrometer (340-1020 nm)',
+    '# Serial: MED-OXI-660940',
+    '# Medical Device: oximeter',
+    'Wavelength(nm),Irradiance(W/m2/nm)'
+  ];
+  for (let w = 340; w <= 1020; w += 1) {
+    // Realistic Red 660nm LED (FWHM ~18nm) + NIR 940nm LED (FWHM ~36nm)
+    const v =
+      gauss(w, 660, 7.6, 0.28) +
+      gauss(w, 940, 15.2, 0.22);
+    lines.push(`${w},${v.toFixed(6)}`);
+  }
+  fs.writeFileSync(path.join(OUT, '09_medical_pulse_oximeter_660_940.csv'), lines.join('\n'), 'utf8');
+}
+
+console.log('✔ 已產生 9 大領域範例數據（含 3 份醫材系專科標準示範）於 samples/ 目錄。');

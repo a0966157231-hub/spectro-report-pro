@@ -8,6 +8,7 @@ import {
   CHL_WL, CHL_A, CHL_B, DISPLAY_GAMUTS, referenceSPD, wavelengthToRGB
 } from '../core/standards.mjs';
 import { getPlanckianLocusPoints } from '../core/colorimetry.mjs';
+import { BILIRUBIN_WL, BILIRUBIN_ABS, HB_WL, HB_DEOXY, HB_OXY } from '../core/medical.mjs';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -584,5 +585,108 @@ export function renderAnalyticalSpectrumChart(analytical, opts = {}) {
     ${peakMarks}
     <text x="${pad.left + plotW / 2}" y="${height - 4}" text-anchor="middle" font-size="8.5" fill="#475569">${esc(analytical.xUnit)}</text>
     <text x="12" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="8.5" fill="#475569" transform="rotate(-90 12 ${pad.top + plotH / 2})">${esc(analytical.yUnit)}</text>
+  </svg>`;
+}
+
+/**
+ * 11. Medical Optical Device Spectral Chart (Bilirubin / HbO2-Hb Oximeter / Dental CQ-TPO / Surgical Thermal Band)
+ */
+export function renderMedicalChart(spdRaw, medical, opts = {}) {
+  const { width = 560, height = 195 } = opts;
+  const pad = { top: 24, right: 16, bottom: 30, left: 42 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  const isOximeter = medical.deviceType === 'oximeter';
+  const minW = isOximeter ? Math.min(580, spdRaw.minWl) : Math.min(350, spdRaw.minWl);
+  const maxW = isOximeter ? Math.max(1000, spdRaw.maxWl) : Math.max(780, spdRaw.maxWl);
+  const xMap = w => pad.left + ((Math.max(minW, Math.min(maxW, w)) - minW) / ((maxW - minW) || 1)) * plotW;
+  const yMap = r => pad.top + (1 - Math.max(0, Math.min(1.05, r))) * plotH;
+
+  // Shaded functional/safety band highlight
+  let bandSvg = '';
+  if (medical.deviceType === 'phototherapy') {
+    const x1 = xMap(400), x2 = xMap(550);
+    bandSvg += `<rect x="${x1.toFixed(1)}" y="${pad.top}" width="${(x2 - x1).toFixed(1)}" height="${plotH}" fill="#0ea5e9" fill-opacity="0.10"/>`;
+    const bilPts = BILIRUBIN_WL.map((w, i) => `${xMap(w).toFixed(1)},${yMap(BILIRUBIN_ABS[i] * 0.94).toFixed(1)}`).join(' ');
+    bandSvg += `<polyline points="${bilPts}" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4,2"/>`;
+    bandSvg += `<g transform="translate(${pad.left + plotW - 196}, ${pad.top + 6})">
+      <rect x="0" y="0" width="190" height="30" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="0.7"/>
+      <rect x="6" y="6" width="10" height="7" fill="#0ea5e9" fill-opacity="0.35"/>
+      <text x="20" y="12.5" font-size="7.6" font-weight="700" fill="#0369a1">IEC 60601-2-50 膽紅素區 (400–550nm)</text>
+      <line x1="6" y1="22" x2="16" y2="22" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3,1.5"/>
+      <text x="20" y="24.5" font-size="7.6" font-weight="700" fill="#b45309">膽紅素吸收曲線 (~455 nm)</text>
+    </g>`;
+  } else if (medical.deviceType === 'dental') {
+    const x1 = xMap(380), x2 = xMap(515);
+    bandSvg += `<rect x="${x1.toFixed(1)}" y="${pad.top}" width="${(x2 - x1).toFixed(1)}" height="${plotH}" fill="#2563eb" fill-opacity="0.10"/>`;
+    const xCQ = xMap(468), xTPO = xMap(405);
+    bandSvg += `<line x1="${xTPO.toFixed(1)}" y1="${pad.top}" x2="${xTPO.toFixed(1)}" y2="${pad.top + plotH}" stroke="#7c3aed" stroke-width="1.1" stroke-dasharray="3,2"/>`;
+    bandSvg += `<line x1="${xCQ.toFixed(1)}" y1="${pad.top}" x2="${xCQ.toFixed(1)}" y2="${pad.top + plotH}" stroke="#1d4ed8" stroke-width="1.1" stroke-dasharray="3,2"/>`;
+    bandSvg += `<text x="${(xTPO + 3).toFixed(1)}" y="${pad.top + 12}" font-size="7.5" font-weight="700" fill="#7c3aed">TPO 405nm</text>`;
+    bandSvg += `<text x="${(xCQ + 3).toFixed(1)}" y="${pad.top + 12}" font-size="7.5" font-weight="700" fill="#1d4ed8">CQ 468nm</text>`;
+    bandSvg += `<text x="${(x2 + 6).toFixed(1)}" y="${pad.top + 12}" font-size="7.8" font-weight="700" fill="#b91c1c">區外熱輻射 (&gt;515nm)</text>`;
+  } else if (isOximeter) {
+    const oxyPts = HB_WL.map((w, i) => `${xMap(w).toFixed(1)},${yMap(HB_OXY[i]).toFixed(1)}`).join(' ');
+    const deoxyPts = HB_WL.map((w, i) => `${xMap(w).toFixed(1)},${yMap(HB_DEOXY[i]).toFixed(1)}`).join(' ');
+    const xIso = xMap(805);
+    bandSvg += `<polyline points="${oxyPts}" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4,2"/>`;
+    bandSvg += `<polyline points="${deoxyPts}" fill="none" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="2,2"/>`;
+    bandSvg += `<line x1="${xIso.toFixed(1)}" y1="${pad.top}" x2="${xIso.toFixed(1)}" y2="${pad.top + plotH}" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3,2"/>`;
+    bandSvg += `<text x="${(xIso + 4).toFixed(1)}" y="${pad.top + 12}" font-size="7.5" fill="#475569">等吸收點 805nm</text>`;
+    bandSvg += `<g transform="translate(${pad.left + 8}, ${pad.top + 6})" font-size="8">
+      <line x1="0" y1="2" x2="14" y2="2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,2"/><text x="17" y="5" fill="#dc2626" font-weight="700">HbO2</text>
+      <line x1="48" y1="2" x2="62" y2="2" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="2,2"/><text x="65" y="5" fill="#2563eb" font-weight="700">Hb</text>
+    </g>`;
+  } else {
+    // Surgical / Endoscope: highlight NIR thermal >700nm zone
+    const xNir = xMap(700), xEnd = xMap(maxW);
+    if (xEnd > xNir) {
+      bandSvg += `<rect x="${xNir.toFixed(1)}" y="${pad.top}" width="${(xEnd - xNir).toFixed(1)}" height="${plotH}" fill="#ef4444" fill-opacity="0.09"/>`;
+      bandSvg += `<text x="${(xNir + 5).toFixed(1)}" y="${pad.top + 12}" font-size="7.5" font-weight="700" fill="#b91c1c">近紅外熱輻射區 (&gt;700 nm)</text>`;
+    }
+  }
+
+  // Spectrum curve
+  const pts = spdRaw.wl
+    .filter(w => w >= minW && w <= maxW)
+    .map(w => {
+      const idx = spdRaw.wl.indexOf(w);
+      return `${xMap(w).toFixed(1)},${yMap(spdRaw.rel[idx]).toFixed(1)}`;
+    });
+
+  // Peak annotations for Oximeter
+  let peakNotes = '';
+  if (isOximeter && medical.extraData) {
+    const { redPeak, nirPeak } = medical.extraData;
+    if (redPeak?.detected) {
+      const rx = xMap(redPeak.peakWl);
+      peakNotes += `<text x="${(rx + 8).toFixed(1)}" y="${pad.top + 16}" text-anchor="start" font-size="8" font-weight="700" fill="#b91c1c">Red ${redPeak.peakWl}nm</text>`;
+    }
+    if (nirPeak?.detected) {
+      const nx = xMap(nirPeak.peakWl);
+      peakNotes += `<text x="${(nx - 8).toFixed(1)}" y="${pad.top + 16}" text-anchor="end" font-size="8" font-weight="700" fill="#0f172a">NIR ${nirPeak.peakWl}nm</text>`;
+    }
+  }
+
+  const xStep = (maxW - minW) > 500 ? 100 : 50;
+  const firstTick = Math.ceil(minW / xStep) * xStep;
+  const xTicks = [];
+  for (let w = firstTick; w <= maxW; w += xStep) {
+    const x = xMap(w).toFixed(1);
+    xTicks.push(`<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="#e2e8f0" stroke-width="0.6"/>
+                 <text x="${x}" y="${pad.top + plotH + 13}" text-anchor="middle" font-size="8" fill="#64748b">${w}</text>`);
+  }
+
+  return `<svg viewBox="0 0 ${width} ${height}" width="100%" xmlns="http://www.w3.org/2000/svg" class="svg-chart">
+    <rect x="0" y="0" width="${width}" height="${height}" rx="6" fill="#ffffff"/>
+    <text x="${pad.left}" y="14" font-size="10.2" font-weight="700" fill="#0f172a">${esc(medical.profile.name)}光譜合規分析圖 (${esc(medical.profile.standard)})</text>
+    ${xTicks.join('')}
+    ${bandSvg}
+    <polyline points="${pts.join(' ')}" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+    ${peakNotes}
+    <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="none" stroke="#94a3b8" stroke-width="0.9"/>
+    <text x="${pad.left + plotW / 2}" y="${height - 4}" text-anchor="middle" font-size="8.5" fill="#475569">波長 Wavelength (nm)</text>
+    <text x="11" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="8.5" fill="#475569" transform="rotate(-90 11 ${pad.top + plotH / 2})">相對強度</text>
   </svg>`;
 }

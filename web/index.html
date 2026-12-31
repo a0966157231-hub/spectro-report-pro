@@ -54,11 +54,28 @@
           </div>
           <div class="checks" id="moduleChecks">
             <label><input type="checkbox" value="lighting" checked/> <div><b>通用照明與 LED 光色電</b><br/><span style="color:#94a3b8;font-size:11px;">SPD、CIE 1931/1976、SDCM、CRI R1–R15、TM-30-20、LM-79</span></div></label>
-            <label><input type="checkbox" value="hcl_safety" checked/> <div><b>人因節律光與安全合規</b><br/><span style="color:#94a3b8;font-size:11px;">CIE S 026 Melanopic EDI、IEC 62471 藍光、IEEE 1789 / SVM 頻閃</span></div></label>
+            <label><input type="checkbox" value="hcl_safety" checked/> <div><b>人因節律光與安全合規</b><br/><span style="color:#94a3b8;font-size:11px;">CIE S 026 Melanopic EDI、IEC 62471 (CNS 15592) 藍光、IEEE 1789 / SVM 頻閃</span></div></label>
+            <label style="border:1px solid rgba(20,184,166,0.45);background:rgba(15,118,110,0.16);"><input type="checkbox" value="medical"/> <div><b style="color:#5eead4;">🏥 醫用光學器材合規 (醫材系專屬)</b><br/><span style="color:#94a3b8;font-size:11px;">IEC 60601-2-57/41/50/18 · ISO 10650 牙科 · ISO 80601-2-61 血氧儀</span></div></label>
             <label><input type="checkbox" value="cinema" checked/> <div><b>影視、廣播與攝影燈具</b><br/><span style="color:#94a3b8;font-size:11px;">AMPAS SSI、EBU TLCI-2012 24 色卡、CTO/CTB/±Green 濾紙</span></div></label>
             <label><input type="checkbox" value="horticulture" checked/> <div><b>植物照明與農業光譜</b><br/><span style="color:#94a3b8;font-size:11px;">PAR、PPFD、ePAR、YPFD (McCree)、PBAR、DLI、葉綠素疊圖</span></div></label>
             <label><input type="checkbox" value="display"/> <div><b>顯示器與面板光學色度</b><br/><span style="color:#94a3b8;font-size:11px;">sRGB / Adobe RGB / DCI-P3 / Rec.2020 色域、Gamma、ΔE2000</span></div></label>
             <label><input type="checkbox" value="analytical"/> <div><b>材料與化學分析實驗室</b><br/><span style="color:#94a3b8;font-size:11px;">UV-Vis / FTIR / Raman 特徵峰指認、XRF / OES 元素合規</span></div></label>
+          </div>
+          <div id="medicalConfigBox" style="margin-top:8px;padding:9px 10px;border-radius:7px;background:rgba(15,118,110,0.12);border:1px solid rgba(20,184,166,0.35);">
+            <div class="field" style="margin-bottom:6px;">
+              <label style="color:#5eead4;">🏥 專科醫材標準模式 (Medical Device Standard)</label>
+              <select id="medicalTypeSelect">
+                <option value="surgical">手術燈與診斷燈 — IEC 60601-2-41:2021 (照度/Ra/R9/冷光比)</option>
+                <option value="phototherapy">嬰兒黃疸光療設備 — IEC 60601-2-50 (400–550nm Ebi/均勻度 G2)</option>
+                <option value="dental">牙科樹脂光聚合器 — ISO 10650 (380–515nm/CQ/TPO/上限 4000)</option>
+                <option value="oximeter">脈搏血氧儀光學模組 — ISO 80601-2-61 (660nm+940nm 雙峰/FWHM)</option>
+                <option value="endoscope">內視鏡冷光源 — IEC 60601-2-18 (NIR 熱洩漏/黏膜 R9)</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="field" style="margin-bottom:0;"><label>光療均勻度 G2 (選填，如 0.65)</label><input id="medG2" type="number" step="0.01" placeholder="≥ 0.40"/></div>
+              <div class="field" style="margin-bottom:0;"><label>牙科宣告輻照 mW/cm² (選填)</label><input id="medDeclIrr" type="number" step="10" placeholder="±20% 允差"/></div>
+            </div>
           </div>
         </div>
 
@@ -177,8 +194,11 @@
         </div>
 
         <div class="card">
-          <h3>快速載入 6 大領域標準示範數據</h3>
+          <h3>快速載入 9 大範例（含醫材系專科示範）</h3>
           <div class="grid-3">
+            <button class="btn" data-sample="med_surgical" style="border-color:#14b8a6;">🏥 手術燈 60601-2-41</button>
+            <button class="btn" data-sample="med_photo" style="border-color:#14b8a6;">👶 黃疸光療 60601-2-50</button>
+            <button class="btn" data-sample="med_oximeter" style="border-color:#14b8a6;">🩸 血氧儀 660+940nm</button>
             <button class="btn" data-sample="led">💡 4000K LED+頻閃</button>
             <button class="btn" data-sample="cinema">🎬 5600K 影視燈</button>
             <button class="btn" data-sample="hort">🌱 植物全光譜燈</button>

@@ -154,4 +154,28 @@ test('Multi-Shot Repeatability Averaging & Dual-Spectrum A/B Comparison & Summar
   assert.equal(pageCount, 1, `Summary preset must render exactly 1 A4 page, got ${pageCount}`);
 });
 
+test('Medical Device Standards: IEC 60601-2-41 Surgical, IEC 60601-2-50 Phototherapy, ISO 80601-2-61 Oximeter', () => {
+  const surg = analyzeSpectrometerData(
+    parseSpectralText(fs.readFileSync('samples/07_medical_surgical_light.csv', 'utf8'), '07.csv'),
+    { modules: ['lighting', 'hcl_safety', 'medical'], medicalDeviceType: 'surgical' }
+  );
+  assert.equal(surg.medical.verdict, 'PASS', `Surgical verdict=${surg.medical.verdict}`);
+  assert.ok(surg.medical.extraData.eeEcRatio <= 4.4, `Ee/Ec=${surg.medical.extraData.eeEcRatio}`);
+
+  const photo = analyzeSpectrometerData(
+    parseSpectralText(fs.readFileSync('samples/08_medical_infant_phototherapy.csv', 'utf8'), '08.csv'),
+    { modules: ['lighting', 'hcl_safety', 'medical'], medicalDeviceType: 'phototherapy' }
+  );
+  assert.equal(photo.medical.verdict, 'PASS', `Phototherapy verdict=${photo.medical.verdict}`);
+  assert.ok(photo.medical.extraData.aapMeanSpectral_uW_cm2_nm >= 30, `AAP=${photo.medical.extraData.aapMeanSpectral_uW_cm2_nm}`);
+
+  const oxi = analyzeSpectrometerData(
+    parseSpectralText(fs.readFileSync('samples/09_medical_pulse_oximeter_660_940.csv', 'utf8'), '09.csv'),
+    { modules: ['lighting', 'medical'], medicalDeviceType: 'oximeter' }
+  );
+  assert.equal(oxi.medical.verdict, 'PASS', `Oximeter verdict=${oxi.medical.verdict}`);
+  assert.ok(Math.abs(oxi.medical.extraData.redPeak.peakWl - 660) <= 1);
+  assert.ok(Math.abs(oxi.medical.extraData.nirPeak.peakWl - 940) <= 1);
+});
+
 console.log(`\n共通過 ${passed} 項科學驗證測試。`);

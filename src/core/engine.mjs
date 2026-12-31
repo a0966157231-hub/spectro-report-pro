@@ -14,10 +14,12 @@ import { computeCRI, computeTM30 } from './rendition.mjs';
 import { computeCIES026, computeIEC62471, computeFlicker } from './photobiology.mjs';
 import { computeCinemaMetrics, computeHorticultureMetrics, computeDisplayMetrics } from './specialized.mjs';
 import { computeAnalyticalMetrics } from './analytical.mjs';
+import { computeMedicalMetrics } from './medical.mjs';
 
 export const ALL_MODULES = [
   'lighting',
   'hcl_safety',
+  'medical',
   'cinema',
   'horticulture',
   'display',
@@ -170,6 +172,7 @@ export function analyzeSpectrometerData(input, options = {}) {
     spdTable5nm: null,
     lighting: null,
     hclSafety: null,
+    medical: null,
     cinema: null,
     horticulture: null,
     display: null,
@@ -244,6 +247,7 @@ export function analyzeSpectrometerData(input, options = {}) {
 
     if (enabledModules.includes('lighting')) {
       const isNonWhitePrimary = enabledModules.includes('display') ||
+        (enabledModules.includes('medical') && ['phototherapy', 'dental', 'oximeter'].includes(options.medicalDeviceType || input.metadata?.medicalDeviceType)) ||
         (enabledModules.includes('horticulture') && !enabledModules.includes('hcl_safety') && !enabledModules.includes('cinema'));
       report.lighting = {
         color: { ...color, illuminanceLux: photopicLux, footCandles: photopicLux / 10.76391 },
@@ -285,6 +289,25 @@ export function analyzeSpectrometerData(input, options = {}) {
           status: flOk ? 'PASS' : 'FAIL'
         });
       }
+    }
+
+    if (enabledModules.includes('medical')) {
+      const iec62471 = report.hclSafety?.iec62471 || computeIEC62471(wl, val, photopicLux);
+      report.medical = computeMedicalMetrics(wl, val, {
+        deviceType: options.medicalDeviceType || input.metadata?.medicalDeviceType || 'surgical',
+        surgicalClass: options.surgicalClass || input.metadata?.surgicalClass || 'surgical',
+        uniformityG2: options.uniformityG2 ?? input.metadata?.uniformityG2 ?? null,
+        declaredIrradiance_mW_cm2: options.declaredIrradiance_mW_cm2 ?? input.metadata?.declaredIrradiance_mW_cm2 ?? null,
+        rawPhotopicLux: color.illuminanceLux,
+        photopicLux,
+        cct: cctInfo.cct,
+        cri,
+        iec62471
+      });
+      report.complianceBadges.push({
+        label: `${report.medical.profile.standard.split(' ')[0]} ${report.medical.profile.standard.split(' ')[1] || ''} ${report.medical.verdict}`.trim(),
+        status: report.medical.verdict
+      });
     }
 
     if (enabledModules.includes('cinema')) {

@@ -7,7 +7,7 @@ import {
   renderSPDChart, renderCIE1931Chart, renderCRIChart,
   renderTM30VectorChart, renderTM30BinsChart, renderAlphaOpicChart,
   renderFlickerChart, renderHorticultureBandsChart, renderDisplayGammaChart,
-  renderAnalyticalSpectrumChart
+  renderAnalyticalSpectrumChart, renderMedicalChart
 } from '../charts/svgCharts.mjs';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -310,6 +310,69 @@ export function renderHTMLReport(report, opts = {}) {
             <div class="card-title">時域頻閃分析 (IEEE 1789 / CIE TN 006)</div>
             <div class="empty-box">未提供高速時域頻閃波形 CSV（<code>time_ms, intensity</code>）。<br/>若需產生 PstLM、SVM 與 IEEE 1789 風險報告，請附加頻閃波形數據檔重新執行。</div>
           </div>`}
+        </div>
+      `
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // MEDICAL DEVICE PAGE: IEC 60601-2-41 / 2-50 / 2-57 / 2-18 & ISO 10650 / 80601-2-61
+  // --------------------------------------------------------------------------
+  if (report.medical) {
+    const M = report.medical;
+    const medSvg = renderMedicalChart(report.spdRaw, M);
+
+    pages.push({
+      title: `醫用光學器材合規評估 (${M.profile.name} — ${M.profile.standard})`,
+      body: `
+        <div class="meta-strip">
+          <div><label>醫材專科類別</label><span>${esc(M.profile.name)} (${esc(M.profile.en)})</span></div>
+          <div><label>主適用專科標準</label><span>${esc(M.profile.standard)}</span></div>
+          <div><label>併用安全標準</label><span>${esc(M.profile.secondary)}</span></div>
+          <div><label>實測波段覆蓋</label><span>${esc(M.wavelengthRange)}</span></div>
+          <div><label>總光輻照度 (Ee)</label><span>${fmt(M.totalEe, 3)} W/m² (UV ${fmt(M.uvEe, 3)} | NIR ${fmt(M.nirEe, 3)})</span></div>
+          <div class="verdict-box"><label>醫材合規初評</label>${badgeHtml(M.verdict, M.verdict)}</div>
+        </div>
+
+        <div class="kpi-strip" style="grid-template-columns:repeat(4,1fr);">
+          ${M.highlights.map(h => `
+            <div class="kpi" style="border-top-color:#0f766e;">
+              <div class="kpi-lbl">${esc(h.label)}</div>
+              <div class="kpi-val" style="font-size:12pt;">${esc(h.value)}</div>
+              <div class="kpi-sub">${esc(h.sub)}</div>
+            </div>`).join('')}
+        </div>
+
+        <div class="chart-box" style="margin-bottom:9px;">${medSvg}</div>
+
+        <div class="card" style="margin-bottom:9px;">
+          <div class="card-title">醫用光學條款符合性檢驗表 (Clause-by-Clause Verification)</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>依據標準 / 條款</th>
+                <th>檢驗項目</th>
+                <th>法規要求 / 臨床門檻</th>
+                <th>實測結果</th>
+                <th>判定</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${M.clauses.map(c => `
+                <tr>
+                  <td style="font-weight:600;color:#0f766e;font-size:7.6pt;">${esc(c.clause)}</td>
+                  <td>${esc(c.item)}</td>
+                  <td style="font-size:7.6pt;color:#475569;">${esc(c.requirement)}</td>
+                  <td class="num hi">${esc(c.measured)}</td>
+                  <td class="num">${badgeHtml(c.verdict, c.verdict)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="iso-box">
+          <strong>🏥 醫材法規工程審查備註 (TFDA / FDA / EU MDR 預檢聲明)：</strong><br/>
+          ${M.clinicalNotes.map((n, i) => `${i + 1}. ${esc(n)}`).join('<br/>')}
         </div>
       `
     });

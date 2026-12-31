@@ -50,6 +50,9 @@ export function generateReportFromFiles({
   comparePath,
   outBase,
   modules,
+  medicalDeviceType,
+  uniformityG2,
+  declaredIrradiance_mW_cm2,
   preset = 'iso17025',
   profilePath = 'config/lab-profile.json',
   archive = false,
@@ -75,6 +78,9 @@ export function generateReportFromFiles({
     ...metadataOverrides,
     profile,
     preset,
+    medicalDeviceType,
+    uniformityG2,
+    declaredIrradiance_mW_cm2,
     baselineInput,
     modules: modules ? modules.split(',').map(s => s.trim()) : undefined
   });
@@ -159,6 +165,27 @@ function runDemoAll() {
       inputPath: 'samples/06_analytical_xrf_alloy.json',
       outBase: 'output/06_analytical_xrf_report',
       modules: 'analytical'
+    },
+    {
+      name: '07_醫材專科：手術燈合規檢驗報告 (IEC 60601-2-41:2021)',
+      inputPath: 'samples/07_medical_surgical_light.csv',
+      outBase: 'output/07_medical_surgical_report',
+      modules: 'lighting,hcl_safety,medical',
+      medicalDeviceType: 'surgical'
+    },
+    {
+      name: '08_醫材專科：嬰兒黃疸光療設備報告 (IEC 60601-2-50)',
+      inputPath: 'samples/08_medical_infant_phototherapy.csv',
+      outBase: 'output/08_medical_phototherapy_report',
+      modules: 'lighting,hcl_safety,medical',
+      medicalDeviceType: 'phototherapy'
+    },
+    {
+      name: '09_醫材專科：脈搏血氧儀雙峰光譜報告 (ISO 80601-2-61, 660+940nm)',
+      inputPath: 'samples/09_medical_pulse_oximeter_660_940.csv',
+      outBase: 'output/09_medical_oximeter_report',
+      modules: 'lighting,medical',
+      medicalDeviceType: 'oximeter'
     }
   ];
 
@@ -186,6 +213,9 @@ if (isMain) {
       comparePath: args.compare,
       outBase,
       modules: args.modules,
+      medicalDeviceType: args['medical-type'],
+      uniformityG2: args['uniformity-g2'] ? parseFloat(args['uniformity-g2']) : undefined,
+      declaredIrradiance_mW_cm2: args['declared-irradiance'] ? parseFloat(args['declared-irradiance']) : undefined,
       preset: args.preset || 'iso17025',
       profilePath: args.profile || 'config/lab-profile.json',
       archive: Boolean(args.archive),

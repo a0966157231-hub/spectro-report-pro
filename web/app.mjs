@@ -19,6 +19,9 @@ const state = {
 };
 
 const SAMPLES = {
+  med_surgical: { main: '../samples/07_medical_surgical_light.csv', mods: ['lighting','hcl_safety','medical'], medType: 'surgical' },
+  med_photo:    { main: '../samples/08_medical_infant_phototherapy.csv', mods: ['lighting','hcl_safety','medical'], medType: 'phototherapy' },
+  med_oximeter: { main: '../samples/09_medical_pulse_oximeter_660_940.csv', mods: ['lighting','medical'], medType: 'oximeter' },
   led:     { main: '../samples/01_led_full_lighting.csv', flicker: '../samples/01_led_flicker_waveform.csv', mods: ['lighting','hcl_safety','cinema','horticulture'] },
   cinema:  { main: '../samples/02_cinema_cob_5600k.csv', mods: ['lighting','cinema'] },
   hort:    { main: '../samples/03_horticulture_fullspec.csv', mods: ['lighting','horticulture'] },
@@ -97,10 +100,16 @@ function recomputeAndRender() {
     tlciPass: Number($('thTlci').value) || 85
   };
 
+  const g2Val = parseFloat($('medG2').value);
+  const declVal = parseFloat($('medDeclIrr').value);
+
   state.report = analyzeSpectrometerData(input, {
     profile: state.profile,
     preset: $('presetSelect').value,
     modules: getSelectedModules(),
+    medicalDeviceType: $('medicalTypeSelect').value,
+    uniformityG2: Number.isFinite(g2Val) ? g2Val : undefined,
+    declaredIrradiance_mW_cm2: Number.isFinite(declVal) ? declVal : undefined,
     baselineInput: state.baselineParsed,
     logoDataUrl: state.customLogoDataUrl,
     labName: $('profLabName').value || undefined,
@@ -150,6 +159,12 @@ function updateStage4Dashboard() {
     cards.push({ lbl: 'CRI Ra / R9', val: `${L.cri.ra.toFixed(1)}`, sub: `R9 = ${L.cri.r9.toFixed(1)}` });
     cards.push({ lbl: 'TM-30 Rf / Rg', val: `${L.tm30.rf.toFixed(0)} / ${L.tm30.rg.toFixed(0)}`, sub: `Annex E: ${L.tm30.annexE.summary}` });
     cards.push({ lbl: '色容差 SDCM', val: `${L.sdcm.sdcm.toFixed(1)}`, sub: L.sdcm.nearestBin });
+  }
+  if (r.medical) {
+    cards.push({ lbl: `🏥 ${r.medical.profile.name}`, val: r.medical.verdict, sub: r.medical.profile.standard });
+    for (const h of r.medical.highlights.slice(0, 2)) {
+      cards.push({ lbl: h.label, val: h.value, sub: h.sub });
+    }
   }
   if (r.hclSafety) {
     cards.push({ lbl: 'Melanopic EDI', val: `${r.hclSafety.s026.melanopicEDI.toFixed(0)} lx`, sub: `DER ${r.hclSafety.s026.melanopicDER.toFixed(3)}` });
@@ -286,6 +301,9 @@ async function loadSample(key) {
   $('elI').value = parsed.electrical?.currentA ?? '';
   $('elP').value = parsed.electrical?.powerW ?? '';
   $('elLm').value = parsed.electrical?.luminousFluxLm ?? '';
+  if (cfg.medType) $('medicalTypeSelect').value = cfg.medType;
+  $('medG2').value = parsed.metadata?.uniformityG2 ?? '';
+  $('medDeclIrr').value = parsed.metadata?.declaredIrradiance_mW_cm2 ?? '';
   $('uploadedFilesInfo').textContent = `已載入範例：${state.rawFiles.map(f => f.name).join(' + ')}`;
   setSelectedModules(cfg.mods);
   recomputeAndRender();
@@ -608,7 +626,7 @@ $('logoUpload').addEventListener('change', e => {
   r.readAsDataURL(f);
 });
 
-['presetSelect','profLabName','profAccred','thRa','thRf','thSdcm','thSvm','thPst','thTlci','metaSample','metaSampleId','metaClient','metaInst','metaOp','metaRev','metaApp','elV','elI','elP','elLm']
+['presetSelect','medicalTypeSelect','medG2','medDeclIrr','profLabName','profAccred','thRa','thRf','thSdcm','thSvm','thPst','thTlci','metaSample','metaSampleId','metaClient','metaInst','metaOp','metaRev','metaApp','elV','elI','elP','elLm']
   .forEach(id => $(id).addEventListener('change', recomputeAndRender));
 document.querySelectorAll('#moduleChecks input').forEach(el => el.addEventListener('change', recomputeAndRender));
 
